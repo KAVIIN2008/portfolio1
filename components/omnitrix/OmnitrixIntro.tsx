@@ -268,11 +268,11 @@ export function OmnitrixIntro() {
     event.preventDefault();
   }, []);
 
-  const handlePointerUp = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
+  const handlePointerUp = useCallback((event: PointerEvent<SVGSVGElement>) => {
     finishPointer(event);
   }, [finishPointer]);
 
-  const handlePointerCancel = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
+  const handlePointerCancel = useCallback((event: PointerEvent<SVGSVGElement>) => {
     finishPointer(event);
   }, [finishPointer]);
 
