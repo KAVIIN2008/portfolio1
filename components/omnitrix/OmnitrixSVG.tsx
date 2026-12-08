@@ -2,6 +2,7 @@
 
 import type {
   KeyboardEventHandler,
+  MouseEvent,
   PointerEventHandler,
   RefObject,
   WheelEventHandler,
@@ -36,7 +37,7 @@ type OmnitrixSVGProps = {
   onPointerCancel: PointerEventHandler<SVGSVGElement>;
   onWheel: WheelEventHandler<SVGSVGElement>;
   onKeyDown: KeyboardEventHandler<SVGSVGElement>;
-  onContextMenu: (event: React.MouseEvent<SVGSVGElement>) => void;
+  onContextMenu: (event: MouseEvent<SVGSVGElement>) => void;
 };
 
 export function OmnitrixSVG({
