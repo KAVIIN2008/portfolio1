@@ -93,7 +93,7 @@ export function OmnitrixIntro() {
           duration: 0.1,
           yoyo: true,
           repeat: 1,
-          transformOrigin: "210px 34px",
+          svgOrigin: "210 34",
           overwrite: true,
         },
       );
