@@ -29,6 +29,7 @@ type OmnitrixSVGProps = {
   svgRef: RefObject<SVGSVGElement | null>;
   dialRef: RefObject<SVGGElement | null>;
   centerRef: RefObject<SVGGElement | null>;
+  faceplateRef: RefObject<SVGGElement | null>;
   pointerRef: RefObject<SVGGElement | null>;
   glowRef: RefObject<SVGCircleElement | null>;
   onPointerDown: PointerEventHandler<SVGSVGElement>;
@@ -46,6 +47,7 @@ export function OmnitrixSVG({
   svgRef,
   dialRef,
   centerRef,
+  faceplateRef,
   pointerRef,
   glowRef,
   onPointerDown,
@@ -201,6 +203,23 @@ export function OmnitrixSVG({
           strokeLinejoin="round"
         />
         <path d={selectedAlien.path} transform="translate(210 210) scale(1.12)" fill="#baffaa" stroke="#061007" strokeWidth=".7" strokeLinejoin="round" />
+      </g>
+
+      {/* Original mechanical faceplate: it lifts away to expose the selected core. */}
+      <g ref={faceplateRef} pointerEvents="none">
+        <circle cx="210" cy="210" r="63" fill="#050805" stroke="#b7c4b4" strokeOpacity=".82" strokeWidth="3" />
+        <circle cx="210" cy="210" r="56" fill="url(#metal)" stroke="#111a12" strokeWidth="4" />
+        <circle cx="210" cy="210" r="47" fill="#0a130b" stroke="#6b7869" strokeOpacity=".8" strokeWidth="1.5" />
+        <path d="M210 174 L241 192 L235 225 L210 246 L185 225 L179 192 Z" fill="url(#inner-metal)" stroke="#baffaa" strokeOpacity=".75" strokeWidth="1.5" />
+        <path d="M210 184 L229 196 L225 220 L210 233 L195 220 L191 196 Z" fill="#09120a" stroke="#39ff14" strokeOpacity=".72" strokeWidth="1.2" />
+        <path d="M210 192 L222 210 L210 228 L198 210 Z" fill="#39ff14" opacity=".72" />
+        <g fill="#c4d0c1" opacity=".82">
+          <circle cx="210" cy="154" r="3" />
+          <circle cx="266" cy="210" r="3" />
+          <circle cx="210" cy="266" r="3" />
+          <circle cx="154" cy="210" r="3" />
+        </g>
+        <path d="M174 165 Q210 145 246 165" fill="none" stroke="#d7e0d4" strokeOpacity=".45" strokeWidth="2" />
       </g>
 
       {/* The pointer is fixed to the screen, not part of the rotating dial. */}
