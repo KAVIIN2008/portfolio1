@@ -127,6 +127,18 @@ body {
   filter: drop-shadow(0 22px 48px rgba(30, 255, 20, .16));
   transform: translateY(-3px) scale(1.012);
 }
+.is-armed .device-aura {
+  background: radial-gradient(circle, rgba(57, 255, 20, .2), rgba(57, 255, 20, .045) 48%, transparent 72%);
+  opacity: 1;
+}
+.is-armed .topline-status {
+  color: #baffaa;
+  text-shadow: 0 0 10px rgba(57, 255, 20, .42);
+}
+.is-armed .activation-prompt {
+  color: #c7ffbb;
+  text-shadow: 0 0 14px rgba(57, 255, 20, .32);
+}
 .omnitrix-svg {
   width: 100%;
   height: 100%;
