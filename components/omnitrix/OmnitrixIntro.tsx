@@ -72,10 +72,13 @@ export function OmnitrixIntro() {
   const [announcement, setAnnouncement] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isArmed, setIsArmed] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dialRef = useRef<SVGGElement | null>(null);
   const centerRef = useRef<SVGGElement | null>(null);
+  const faceplateRef = useRef<SVGGElement | null>(null);
+  const armedRef = useRef(false);
   const pointerRef = useRef<SVGGElement | null>(null);
   const glowRef = useRef<SVGCircleElement | null>(null);
   const rotationRef = useRef(0);
@@ -101,12 +104,49 @@ export function OmnitrixIntro() {
     if (centerRef.current) {
       gsap.set(centerRef.current, { rotation: 0, svgOrigin: "210 210" });
     }
+    if (faceplateRef.current) {
+      gsap.set(faceplateRef.current, { x: 0, y: 0, rotation: 0, svgOrigin: "210 210" });
+    }
 
     return () => {
       media.removeEventListener("change", update);
-      gsap.killTweensOf([dialRef.current, centerRef.current, pointerRef.current, glowRef.current]);
+      gsap.killTweensOf([dialRef.current, centerRef.current, faceplateRef.current, pointerRef.current, glowRef.current]);
     };
   }, []);
+
+  const activateDevice = useCallback(() => {
+    if (armedRef.current) return;
+
+    armedRef.current = true;
+    setIsArmed(true);
+
+    const timeline = gsap.timeline();
+    if (faceplateRef.current) {
+      timeline.to(faceplateRef.current, {
+        y: -82,
+        rotation: -9,
+        duration: reducedMotion ? 0 : 0.72,
+        ease: "power3.inOut",
+      }, 0);
+    }
+    if (glowRef.current) {
+      timeline.to(glowRef.current, {
+        opacity: 1,
+        duration: reducedMotion ? 0 : 0.24,
+      }, 0);
+    }
+    if (dialRef.current && !reducedMotion) {
+      timeline.to(dialRef.current, {
+        scale: 1.025,
+        duration: 0.18,
+        yoyo: true,
+        repeat: 1,
+        svgOrigin: "210 210",
+        ease: "power1.inOut",
+      }, 0);
+    }
+    setAnnouncement("Power core online. Faceplate released.");
+  }, [reducedMotion]);
 
   const pulseSlotFeedback = useCallback(() => {
     if (reducedMotion) return;
@@ -266,9 +306,11 @@ export function OmnitrixIntro() {
       // A press without movement remains a normal click; no selector snap is needed.
       if (drag.didDrag) {
         snapToIndex(indexAtPointer(rotationRef.current));
+      } else {
+        activateDevice();
       }
     },
-    [snapToIndex],
+    [activateDevice, snapToIndex],
   );
 
   const handleWheel = useCallback(
@@ -276,7 +318,7 @@ export function OmnitrixIntro() {
       event.preventDefault();
       stepSelection(event.deltaY >= 0 ? 1 : -1);
     },
-    [stepSelection],
+    [activateDevice, stepSelection],
   );
 
   const handleKeyDown = useCallback(
@@ -289,7 +331,7 @@ export function OmnitrixIntro() {
         stepSelection(-1);
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        setAnnouncement(`Confirmed: ${ALIEN_SLOTS[selectedIndexRef.current].name}`);
+        activateDevice();
       }
     },
     [stepSelection],
@@ -310,14 +352,14 @@ export function OmnitrixIntro() {
   const selectedAlien = ALIEN_SLOTS[selectedIndex];
 
   return (
-    <main className={`intro-screen${reducedMotion ? " reduced-motion" : ""}`} style={{ "--selector-glow": GLOW_COLOUR } as CSSProperties}>
+    <main className={`intro-screen${reducedMotion ? " reduced-motion" : ""}${isArmed ? " is-armed" : ""}`} style={{ "--selector-glow": GLOW_COLOUR } as CSSProperties}>
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
       <div className="screen-grid" aria-hidden="true" />
 
       <header className="topline">
         <span className="topline-mark"><span /> SYSTEM // 01</span>
-        <span className="topline-status">POWER CORE STANDBY</span>
+        <span className="topline-status">{isArmed ? "POWER CORE ONLINE" : "POWER CORE STANDBY"}</span>
       </header>
 
       <section className="device-stage" aria-label="Portfolio activation device">
@@ -330,6 +372,7 @@ export function OmnitrixIntro() {
             svgRef={svgRef}
             dialRef={dialRef}
             centerRef={centerRef}
+            faceplateRef={faceplateRef}
             pointerRef={pointerRef}
             glowRef={glowRef}
             onPointerDown={handlePointerDown}
@@ -343,7 +386,7 @@ export function OmnitrixIntro() {
         </div>
         <p className="activation-prompt">
           <span className="prompt-line" />
-          <span>PRESS TO ACTIVATE</span>
+          <span>{isArmed ? "FACEPLATE RELEASED" : "PRESS TO ACTIVATE"}</span>
           <span className="prompt-line" />
         </p>
         <div className="selected-alien" aria-hidden="true">
@@ -355,7 +398,7 @@ export function OmnitrixIntro() {
       <div className="skip-intro">
         <span>INTRO SEQUENCE</span>
         <span className="skip-divider" />
-        <span>STAGE 01 / SELECTOR</span>
+        <span>{isArmed ? "STAGE 02 / ARMED" : "STAGE 01 / SELECTOR"}</span>
       </div>
 
       <footer className="bottomline">
