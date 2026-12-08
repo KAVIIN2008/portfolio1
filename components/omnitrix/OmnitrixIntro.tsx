@@ -34,10 +34,37 @@ function nearestSlotRotation(rotation: number, index: number) {
 }
 
 function pointerAngle(event: PointerEvent<SVGSVGElement>) {
-  const bounds = event.currentTarget.getBoundingClientRect();
-  const centerX = bounds.left + bounds.width / 2;
-  const centerY = bounds.top + bounds.height / 2;
-  return (Math.atan2(event.clientY - centerY, event.clientX - centerX) * 180) / Math.PI;
+  const svg = event.currentTarget;
+  const screenMatrix = svg.getScreenCTM();
+
+  if (screenMatrix) {
+    // Convert the pointer from viewport pixels into the SVG's own viewBox coordinates.
+    // This keeps the rotation centre correct at every responsive size and zoom level.
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const localPoint = point.matrixTransform(screenMatrix.inverse());
+
+    return (
+      (Math.atan2(localPoint.y - 210, localPoint.x - 210) * 180) /
+      Math.PI
+    );
+  }
+
+  // Fallback for browsers that temporarily cannot provide an SVG screen matrix.
+  const bounds = svg.getBoundingClientRect();
+  const localX = ((event.clientX - bounds.left) / bounds.width) * 420;
+  const localY = ((event.clientY - bounds.top) / bounds.height) * 420;
+  return (Math.atan2(localY - 210, localX - 210) * 180) / Math.PI;
+}
+
+function shortestAngleDelta(nextAngle: number, previousAngle: number) {
+  let delta = nextAngle - previousAngle;
+
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+
+  return delta;
 }
 
 export function OmnitrixIntro() {
@@ -172,6 +199,7 @@ export function OmnitrixIntro() {
     if (event.pointerType === "mouse" && event.button !== 0 && event.button !== 2) return;
     if (dragRef.current) return;
 
+    event.preventDefault();
     setIsDragging(true);
     gsap.killTweensOf([dialRef.current, centerRef.current]);
     dragRef.current = {
@@ -198,9 +226,12 @@ export function OmnitrixIntro() {
       if (!drag.didDrag && distance < DRAG_THRESHOLD_PX) return;
       drag.didDrag = true;
 
+      event.preventDefault();
+
       const nextAngle = pointerAngle(event);
-      // Normalize each delta to [-180, 180] so crossing the atan2 boundary never jumps.
-      const delta = ((nextAngle - drag.lastPointerAngle + 540) % 360) - 180;
+      // Unwrap the angle delta at the +/-180 boundary. rotationRef remains unbounded,
+      // so one or several complete 360-degree turns are retained during the drag.
+      const delta = shortestAngleDelta(nextAngle, drag.lastPointerAngle);
       drag.lastPointerAngle = nextAngle;
 
       const previousIndex = indexAtPointer(rotationRef.current);
