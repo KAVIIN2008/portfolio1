@@ -159,7 +159,7 @@ export function OmnitrixSVG({
 
         {/* Ten original archetype markers orbit with the selector ring. */}
         {ALIEN_SLOTS.map((alien, index) => {
-          const angle = (index * 36 * Math.PI) / 180;
+          const angle = (index * (360 / ALIEN_SLOTS.length) * Math.PI) / 180;
           const x = 210 + Math.sin(angle) * 82;
           const y = 210 - Math.cos(angle) * 82;
           return (
