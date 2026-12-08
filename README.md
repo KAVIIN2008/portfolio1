@@ -1,17 +1,18 @@
 # Kavin S — Omnitrix-inspired Portfolio
 
-A cinematic, original sci-fi portfolio concept built with Next.js, TypeScript, and Tailwind CSS.
+A cinematic, original sci-fi portfolio concept built with Next.js, TypeScript, Three.js, and GSAP.
 
-## Stage 1 — Idle state
+## Interactive 3D Omnitrix
 
-This first milestone includes:
-- An original layered SVG device illustration (not official franchise artwork)
-- Subtle ambient green lighting, radial dial glow, and slow idle motion
-- Responsive layout for desktop and mobile
-- Reduced-motion support
-- A dormant activation prompt
+The intro device is rendered as a real-time Three.js scene with:
+- A layered metallic housing, machined rings, perimeter details, and fasteners
+- A recessed green energy core with emissive materials and animated lighting
+- A separate rotating selector ring with ten original geometric alien glyphs
+- A hinged 3D faceplate that lifts to reveal the core
+- Pointer drag, mouse wheel, and keyboard selection controls
+- Responsive rendering, pixel-ratio limits, and WebGL fallback messaging
 
-The activation sequence and portfolio navigation are intentionally not implemented yet. They will be added one approved stage at a time.
+The design uses original geometry and symbols rather than franchise artwork.
 
 ## Run locally
 
@@ -26,18 +27,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 npm run typecheck
+npm run lint
 npm run build
 ```
 
-## Stage 2 — Faceplate arming
+## Current milestone
 
-This milestone adds:
-- Tap or press Enter/Space to arm the device
-- An original mechanical faceplate that lifts to expose the selected core
-- A brief dial pulse and brighter core glow
-- Updated power status and stage indicator
-- No alien transformation or portfolio navigation yet
-
-## Next stage
-
-Stage 3 will introduce the alien-selection spin after separate approval.
+The Three.js model and its first activation interaction are implemented on the `feature/threejs-omnitrix` branch. The next portfolio sequence stages will be developed separately after the 3D model is reviewed.
