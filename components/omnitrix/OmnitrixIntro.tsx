@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, WheelEvent } from "react";
 import { gsap } from "gsap";
 import { ALIEN_SLOTS, OmnitrixSVG } from "./OmnitrixSVG";
 
@@ -32,7 +33,7 @@ function nearestSlotRotation(rotation: number, index: number) {
   return baseRotation + Math.round((rotation - baseRotation) / 360) * 360;
 }
 
-function pointerAngle(event: React.PointerEvent<SVGSVGElement>) {
+function pointerAngle(event: PointerEvent<SVGSVGElement>) {
   const bounds = event.currentTarget.getBoundingClientRect();
   const centerX = bounds.left + bounds.width / 2;
   const centerY = bounds.top + bounds.height / 2;
@@ -45,11 +46,11 @@ export function OmnitrixIntro() {
   const [isDragging, setIsDragging] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const svgRef = useRef<SVGSVGElement>(null);
-  const dialRef = useRef<SVGGElement>(null);
-  const centerRef = useRef<SVGGElement>(null);
-  const pointerRef = useRef<SVGGElement>(null);
-  const glowRef = useRef<SVGCircleElement>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const dialRef = useRef<SVGGElement | null>(null);
+  const centerRef = useRef<SVGGElement | null>(null);
+  const pointerRef = useRef<SVGGElement | null>(null);
+  const glowRef = useRef<SVGCircleElement | null>(null);
   const rotationRef = useRef(0);
   const dragRef = useRef<DragState | null>(null);
   const selectedIndexRef = useRef(0);
@@ -145,7 +146,7 @@ export function OmnitrixIntro() {
   const stepSelection = useCallback(
     (direction: -1 | 1) => {
       const nextIndex = wrapIndex(selectedIndexRef.current + direction);
-      const targetRotation = rotationRef.current - direction * SLOT_DEGREES;
+      const targetRotation = nearestSlotRotation(rotationRef.current, nextIndex);
       setSelection(nextIndex);
 
       if (reducedMotion) {
@@ -166,11 +167,12 @@ export function OmnitrixIntro() {
     [applyRotation, reducedMotion, setSelection],
   );
 
-  const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
+  const handlePointerDown = useCallback((event: PointerEvent<SVGSVGElement>) => {
     // Right mouse button is the primary selector gesture; left and touch are also supported.
     if (event.pointerType === "mouse" && event.button !== 0 && event.button !== 2) return;
     if (dragRef.current) return;
 
+    setIsDragging(true);
     gsap.killTweensOf([dialRef.current, centerRef.current]);
     dragRef.current = {
       pointerId: event.pointerId,
@@ -188,7 +190,7 @@ export function OmnitrixIntro() {
   }, []);
 
   const handlePointerMove = useCallback(
-    (event: React.PointerEvent<SVGSVGElement>) => {
+    (event: PointerEvent<SVGSVGElement>) => {
       const drag = dragRef.current;
       if (!drag || drag.pointerId !== event.pointerId) return;
 
@@ -215,7 +217,7 @@ export function OmnitrixIntro() {
   );
 
   const finishPointer = useCallback(
-    (event: React.PointerEvent<SVGSVGElement>) => {
+    (event: PointerEvent<SVGSVGElement>) => {
       const drag = dragRef.current;
       if (!drag || drag.pointerId !== event.pointerId) return;
 
@@ -239,7 +241,7 @@ export function OmnitrixIntro() {
   );
 
   const handleWheel = useCallback(
-    (event: React.WheelEvent<SVGSVGElement>) => {
+    (event: WheelEvent<SVGSVGElement>) => {
       event.preventDefault();
       stepSelection(event.deltaY >= 0 ? 1 : -1);
     },
@@ -247,7 +249,7 @@ export function OmnitrixIntro() {
   );
 
   const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent<SVGSVGElement>) => {
+    (event: KeyboardEvent<SVGSVGElement>) => {
       if (event.key === "ArrowRight") {
         event.preventDefault();
         stepSelection(1);
@@ -262,7 +264,7 @@ export function OmnitrixIntro() {
     [stepSelection],
   );
 
-  const handleContextMenu = useCallback((event: React.MouseEvent<SVGSVGElement>) => {
+  const handleContextMenu = useCallback((event: MouseEvent<SVGSVGElement>) => {
     event.preventDefault();
   }, []);
 
@@ -277,7 +279,7 @@ export function OmnitrixIntro() {
   const selectedAlien = ALIEN_SLOTS[selectedIndex];
 
   return (
-    <main className={`intro-screen${reducedMotion ? " reduced-motion" : ""}`}>
+    <main className={`intro-screen${reducedMotion ? " reduced-motion" : ""}`} style={{ "--selector-glow": GLOW_COLOUR } as CSSProperties}>
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
       <div className="screen-grid" aria-hidden="true" />
@@ -299,10 +301,7 @@ export function OmnitrixIntro() {
             centerRef={centerRef}
             pointerRef={pointerRef}
             glowRef={glowRef}
-            onPointerDown={(event) => {
-              setIsDragging(true);
-              handlePointerDown(event);
-            }}
+            onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
