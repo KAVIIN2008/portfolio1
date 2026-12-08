@@ -29,6 +29,15 @@ npm run typecheck
 npm run build
 ```
 
+## Stage 2 — Faceplate arming
+
+This milestone adds:
+- Tap or press Enter/Space to arm the device
+- An original mechanical faceplate that lifts to expose the selected core
+- A brief dial pulse and brighter core glow
+- Updated power status and stage indicator
+- No alien transformation or portfolio navigation yet
+
 ## Next stage
 
-After approval, Stage 2 will add the arming interaction: faceplate lift and dial activation.
+Stage 3 will introduce the alien-selection spin after separate approval.
