@@ -7,6 +7,7 @@
   --green-soft: #7cff3a;
   --muted: #758174;
   --metal: #1a1d1a;
+  --selector-glow: #39ff14;
 }
 
 * { box-sizing: border-box; }
@@ -100,7 +101,7 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: 22px 0 28px;
+  padding: 18px 0 18px;
 }
 .device-aura {
   position: absolute;
@@ -129,7 +130,16 @@ body {
   width: 100%;
   height: 100%;
   overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   animation: dial-breathe 4.2s ease-in-out infinite;
+}
+.omnitrix-svg.is-grabbing { cursor: grabbing; }
+.omnitrix-svg:focus { outline: none; }
+.omnitrix-svg:focus-visible {
+  filter: drop-shadow(0 0 10px rgba(57, 255, 20, .55));
 }
 .device-ticks {
   position: absolute;
@@ -143,7 +153,7 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: clamp(26px, 4vh, 42px) 0 0;
+  margin: clamp(18px, 3vh, 30px) 0 0;
   color: #9aab95;
   font-family: "Courier New", monospace;
   font-size: 10px;
@@ -158,6 +168,30 @@ body {
   background: linear-gradient(90deg, transparent, rgba(124, 255, 58, .55));
 }
 .prompt-line:last-child { transform: rotate(180deg); }
+
+.selected-alien {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  margin-top: 12px;
+  font-family: "Rajdhani", "Courier New", monospace;
+  text-align: center;
+  pointer-events: none;
+}
+.selected-alien-label {
+  color: #657460;
+  font-size: 8px;
+  letter-spacing: .28em;
+}
+.selected-alien-name {
+  color: #d9ffd0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .34em;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--selector-glow), transparent 55%);
+}
 
 .skip-intro {
   position: absolute;
@@ -181,6 +215,18 @@ body {
   letter-spacing: .24em;
 }
 .signature b { color: var(--green-soft); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 @keyframes ambient-breathe {
   0%, 100% { opacity: .55; transform: translateX(-50%) scale(.92); }
@@ -215,6 +261,7 @@ body {
   .topline, .bottomline { font-size: 8px; letter-spacing: .12em; }
   .device-shell { width: min(84vw, 360px); }
   .activation-prompt { gap: 8px; font-size: 9px; letter-spacing: .2em; }
+  .selected-alien-name { font-size: 12px; }
   .skip-intro { bottom: 76px; font-size: 8px; }
   .bottomline { gap: 8px; }
   .signature { font-size: 11px; }
