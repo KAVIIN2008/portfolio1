@@ -167,8 +167,8 @@ export function OmnitrixSVG({
               <circle r="17" fill="#071008" fillOpacity=".82" stroke="#d5ffd0" strokeOpacity=".62" strokeWidth="1.2" />
               <path
                 d={alien.path}
-                fill="none"
-                stroke="#071407"
+                fill="#baffaa"
+                stroke="#baffaa"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
